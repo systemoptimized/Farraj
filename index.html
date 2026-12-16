@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Farraj Agenda</title>
+<meta name="theme-color" content="#13294B">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Farraj Agenda">
+<style>
+:root{color-scheme:light;--bg:#F4F6F8;--card:#FFFFFF;--ink:#1A1F29;--mute:#4A5568;--line:#DDE3EA;--field:#C4CDD9;--navy:#13294B;--navy2:#E3EAF5;--red:#C8372D;--redbg:#FBE5E3;--green:#1F8A4C;--greenbg:#E5F4EA;--warn:#8A4B0A;--warnbg:#FFF1DC}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.app{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+header{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;padding:14px 16px 12px;padding-top:max(14px,env(safe-area-inset-top));display:flex;align-items:center;gap:10px}
+header h1{margin:0;font-size:19px;line-height:1.15;font-weight:700}
+header .sub{font-size:12px;color:#C9D3E3}
+header>div{flex:1}
+.back{width:44px;height:44px;margin:-8px 0 -8px -10px;border:0;background:none;color:#fff;display:flex;align-items:center;justify-content:center;border-radius:10px;cursor:pointer}
+.who{flex:none;font-size:12px;font-weight:600;background:#1F3B66;color:#fff;border:0;border-radius:999px;padding:8px 11px;cursor:pointer}
+main{padding:14px 16px 28px;display:flex;flex-direction:column;gap:12px;flex:1}
+.lbl{font-size:13px;font-weight:600;color:var(--mute);display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px}
+.row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+button.row{width:100%;background:none;border:0;border-bottom:1px solid var(--line);text-align:left;color:inherit;cursor:pointer;font:inherit}
+.bang{width:22px;height:22px;border-radius:50%;background:var(--red);color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;flex:none}
+.okdot{width:22px;height:22px;border-radius:50%;background:var(--green);color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center;flex:none}
+.t1{font-size:14px;font-weight:600}.t2{font-size:12px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tile{position:relative;min-height:66px;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--ink);font-weight:700;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:6px 4px;text-align:center;cursor:pointer}
+.tile svg{width:20px;height:20px}
+.badge{position:absolute;top:-7px;right:-5px;background:var(--red);color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:2px 6px}
+.time{font-size:12px;font-weight:700;color:var(--mute);width:40px;flex:none;font-variant-numeric:tabular-nums}
+.dot{width:8px;height:8px;border-radius:50%;flex:none}
+.del{margin-left:auto;border:0;background:none;color:var(--mute);min-width:36px;height:36px;border-radius:8px;cursor:pointer;flex:none;font-size:18px}
+.empty{padding:16px 12px;font-size:14px;color:var(--mute)}
+form{display:flex;flex-direction:column;gap:14px}
+.flabel{display:block;font-size:13px;font-weight:600;color:var(--mute);margin-bottom:5px}
+.req{color:var(--red)}
+select,input,textarea{width:100%;font:16px system-ui,-apple-system,Arial,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--field);border-radius:10px;min-height:46px;padding:0 12px}
+textarea{padding:10px 12px;min-height:84px;resize:vertical}
+select:focus,input:focus,textarea:focus,button:focus-visible{outline:2px solid #3B6FD8;outline-offset:1px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:14px;min-height:38px;padding:0 13px;border-radius:999px;border:1px solid var(--field);background:var(--card);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{border:2px solid var(--navy);background:var(--navy2);font-weight:700}
+.btn{min-height:52px;border-radius:12px;border:0;background:var(--navy);color:#fff;font-weight:700;font-size:16px;cursor:pointer;width:100%}
+.btn:disabled{opacity:.6}
+.btn2{min-height:46px;border-radius:12px;border:1px solid var(--field);background:var(--card);color:var(--ink);font-weight:600;font-size:14px;cursor:pointer;width:100%}
+.err{color:var(--red);font-size:13px;font-weight:600}
+.trk{padding:10px 12px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.trk:last-child{border-bottom:0}
+.trk .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pill{font-size:11px;font-weight:700;border-radius:999px;padding:3px 8px;white-space:nowrap}
+.p-ok{background:var(--greenbg);color:var(--green)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-bad{background:var(--redbg);color:var(--red)}.p-off{background:var(--line);color:var(--mute)}
+.mini{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mini label,.trk label{font-size:12px;font-weight:600;color:var(--mute)}
+.mini input,.trk select{min-height:42px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1A1F29;color:#fff;padding:11px 16px;border-radius:12px;font-size:14px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;z-index:9}
+.toast.on{opacity:1}
+.note{font-size:12px;color:var(--mute);line-height:1.5}
+.datebar{display:flex;gap:8px;align-items:center}
+.datebar input{flex:1}
+.logo{font-size:26px;font-weight:800;color:var(--navy);text-align:center;margin:30px 0 4px}
+.center{text-align:center}
+</style>
+</head>
+<body>
+<div class="app">
+  <header id="hd"></header>
+  <main id="main"><p class="note center">Loading…</p></main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(() => {
+const SB_URL = "https://kroubmeartoomexumgdj.supabase.co";
+const SB_KEY = "sb_publishable_sO6LqfFnMLiCKk7_68wYQQ_Jo5jxvep";
+const LOGIN_DOMAIN = "farraj.app";   // staff log in with their first name; the account is <name>@farraj.app
+const sb = supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+
+// ---------- state ----------
+let ME = null;          // {staff_id, name}
+let LISTS = null;       // loaded once after login
+let DAY = null;         // date being viewed (yyyy-mm-dd)
+
+// ---------- helpers ----------
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad = n => String(n).padStart(2, "0");
+const ymd = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+const hm = d => pad(d.getHours()) + ":" + pad(d.getMinutes());
+const today = () => ymd(new Date());
+const addDays = (s, n) => { const [y, m, d] = s.split("-").map(Number); const x = new Date(y, m - 1, d); x.setDate(x.getDate() + n); return ymd(x); };
+const nice = s => { const [y, m, d] = s.split("-"); return new Date(+y, +m - 1, +d).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }); };
+const mins = t => { if (!t) return null; const [h, m] = String(t).split(":").map(Number); return h * 60 + m; };
+const fmt = m => pad(Math.floor(m / 60)) + ":" + pad(m % 60);
+const deadline = start => { const s = mins(start); return s == null ? null : Math.min(s + 720, 1200); };
+const t5 = t => t ? String(t).slice(0, 5) : "";
+let toastT;
+const toast = msg => { const t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 2400); };
+const nameOf = (arr, id) => (arr.find(x => x.id === id) || {}).name || "";
+
+const ICON = {
+ Events:'<path d="M12 3l9 16H3z"/><path d="M12 10v4"/><path d="M12 17h.01"/>',
+ Checks:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8l2 2 4-4"/><path d="M9 15h6"/>',
+ Diesel:'<path d="M5 21V5a2 2 0 012-2h6a2 2 0 012 2v16"/><path d="M4 21h12"/><path d="M15 9h2a2 2 0 012 2v5a1.5 1.5 0 003 0V8l-3-3"/>',
+ Trips:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',
+ Odometer:'<path d="M4 16a8 8 0 1116 0"/><path d="M12 16l4-5"/>',
+ Hours:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/>',
+ Availability:'<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M17 9l4 4"/><path d="M21 9l-4 4"/>',
+ Maintenance:'<path d="M14.7 6.3a4 4 0 015 5L12 19l-4 1 1-4z"/><path d="M5 5l4 4"/>'
+};
+const svg = k => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
+const COLOR = { events:"#C8372D", checks:"#13294B", diesel:"#13294B", trips:"#1F8A4C", odometer:"#13294B", working_hours:"#13294B", availability:"#8A97AA", maintenance:"#13294B" };
+
+// table -> date column
+const DATECOL = { events:"event_date", checks:"check_date", diesel:"fill_date", trips:"trip_date", odometer:"reading_date", working_hours:"work_date", maintenance:"m_date" };
+
+// ---------- header ----------
+function header(title, sub, back) {
+  $("hd").innerHTML = (back ? `<button class="back" id="bk" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>` : "") +
+    `<div><div class="sub">${esc(sub)}</div><h1>${esc(title)}</h1></div>` +
+    (ME ? `<button class="who" id="who" aria-label="Signed in as ${esc(ME.name)}. Tap to sign out">${esc(ME.name)}</button>` : "");
+  if (back) $("bk").onclick = home;
+  if (ME) $("who").onclick = async () => { if ($("who").dataset.armed) { await sb.auth.signOut(); ME = null; LISTS = null; login(); } else { $("who").dataset.armed = 1; $("who").textContent = "Sign out?"; } };
+}
+
+// ---------- login ----------
+async function login(msg) {
+  header("Farraj Agenda", "Sign in", false);
+  const names = ["Stephanie", "Elio", "Mary-Lynn"];
+  $("main").innerHTML = `<div class="logo">Farraj Agenda</div><p class="note center">Daily entries for Farraj Transport</p>
+   <form id="lf"><div><label class="flabel" for="ln">Name</label><select id="ln">${names.map(n => `<option>${n}</option>`).join("")}</select></div>
+   <div><label class="flabel" for="lp">Password</label><input id="lp" type="password" autocomplete="current-password"></div>
+   <div class="err" id="err" role="alert">${esc(msg || "")}</div><button class="btn" id="lb">Sign in</button></form>`;
+  $("lf").onsubmit = async e => {
+    e.preventDefault();
+    const email = $("ln").value.toLowerCase().replace(/[^a-z]/g, "") + "@" + LOGIN_DOMAIN;
+    $("lb").disabled = true; $("err").textContent = "";
+    const { error } = await sb.auth.signInWithPassword({ email, password: $("lp").value });
+    if (error) { $("lb").disabled = false; $("err").textContent = "Wrong name or password."; return; }
+    start();
+  };
+}
+
+// ---------- lists ----------
+async function loadLists() {
+  const q = (t, sel, f) => { let r = sb.from(t).select(sel); if (f) r = f(r); return r; };
+  const [tr, dr, st, sn, li, su, pr] = await Promise.all([
+    q("trucks", "id,plate,type,status", r => r.eq("status", "Active").eq("type", "Tanker").order("plate")),
+    q("drivers", "id,full_name,status", r => r.eq("status", "Active").order("full_name")),
+    q("staff", "id,full_name,status", r => r.eq("status", "Active").order("id")),
+    q("stations", "id,name,type,town,refuel_point,status", r => r.eq("status", "Active").order("name")),
+    q("list_items", "list_name,id,name,sort,status", r => r.eq("status", "Active").order("sort").order("id")),
+    q("suppliers", "id,name,location,type,status", r => r.neq("status", "Closed").neq("status", "Terminated").order("name")),
+    q("products", "id,name,status", r => r.eq("status", "Active").order("id"))
+  ]);
+  for (const x of [tr, dr, st, sn, li, su, pr]) if (x.error) throw x.error;
+  const L = {};
+  li.data.forEach(r => (L[r.list_name] = L[r.list_name] || []).push({ id: r.id, name: r.name }));
+  const lab = s => s.name + (s.town ? " (" + s.town + ")" : "");
+  return {
+    trucks: tr.data.map(r => ({ id: r.id, name: r.plate })),
+    drivers: dr.data.map(r => ({ id: r.id, name: r.full_name })),
+    staff: st.data.map(r => ({ id: r.id, name: r.full_name.split(" ")[0] })),
+    terminals: sn.data.filter(r => r.type === "Loading terminal").map(r => ({ id: r.id, name: r.name })),
+    delivery: sn.data.filter(r => r.type === "Delivery point").map(r => ({ id: r.id, name: lab(r) })),
+    refuel: sn.data.filter(r => r.refuel_point === "Yes").map(r => ({ id: r.id, name: lab(r) })),
+    allStations: sn.data.map(r => ({ id: r.id, name: lab(r) })),
+    workshops: su.data.filter(r => ["Workshop", "Tyres", "Parts / equipment", "Calibration"].includes(r.type)).map(r => ({ id: r.id, name: r.name + (r.location ? " (" + r.location + ")" : "") })),
+    products: pr.data.map(r => ({ id: r.id, name: r.name })),
+    L
+  };
+}
+
+// ---------- start ----------
+async function start() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return login();
+  const { data: au, error } = await sb.from("app_users").select("staff_id,role").eq("user_id", session.user.id).maybeSingle();
+  if (error || !au) { await sb.auth.signOut(); return login("This account is not set up yet. Ask the consultant."); }
+  try { LISTS = await loadLists(); } catch (e) { $("main").innerHTML = `<p class="err">Could not load the lists. Check the connection and reload.</p>`; return; }
+  ME = { staff_id: au.staff_id, name: nameOf(LISTS.staff, au.staff_id) || au.staff_id };
+  DAY = today();
+  home();
+}
+
+// ---------- data for a day ----------
+async function dayData(d) {
+  const y = addDays(d, -1);
+  const get = (t, col, day) => sb.from(t).select("*").eq(col, day).eq("deleted", false);
+  const [ev, ch, di, tp, od, wh, mt, av, whY, odLast] = await Promise.all([
+    get("events", "event_date", d), get("checks", "check_date", d), get("diesel", "fill_date", d), get("trips", "trip_date", d),
+    get("odometer", "reading_date", d), get("working_hours", "work_date", d), get("maintenance", "m_date", d),
+    sb.from("availability").select("*").eq("deleted", false).lte("from_date", d).gte("to_date", d),
+    get("working_hours", "work_date", y),
+    sb.from("odometer").select("truck_id,km,reading_date").eq("deleted", false).lt("reading_date", d).order("reading_date", { ascending: false }).limit(200)
+  ]);
+  const all = [ev, ch, di, tp, od, wh, mt, av, whY, odLast];
+  for (const x of all) if (x.error) throw x.error;
+  const lastKm = {}; odLast.data.forEach(r => { if (lastKm[r.truck_id] == null) lastKm[r.truck_id] = r.km; });
+  return { events: ev.data, checks: ch.data, diesel: di.data, trips: tp.data, odometer: od.data, working_hours: wh.data, maintenance: mt.data, availability: av.data, whY: whY.data, lastKm };
+}
+const offTrucks = D => D.availability.filter(r => r.kind === "Truck").map(r => r.truck_id);
+const activeTrucks = D => LISTS.trucks.filter(t => !offTrucks(D).includes(t.id));
+
+function missing(D, d) {
+  const out = [], act = activeTrucks(D), isToday = d === today(), now = mins(hm(new Date()));
+  const noOdo = act.filter(t => !D.odometer.some(r => r.truck_id === t.id));
+  if (noOdo.length) out.push({ k: "Odometer", t: "Odometer not received", s: noOdo.map(t => t.name) });
+  const noStart = act.filter(t => !D.working_hours.some(r => r.truck_id === t.id && r.start_time));
+  if (noStart.length) out.push({ k: "Hours", t: "Start time not entered", s: noStart.map(t => t.name) });
+  const late = D.working_hours.filter(r => r.start_time && !r.parking_time && (!isToday || now > deadline(t5(r.start_time)))).map(r => nameOf(LISTS.trucks, r.truck_id));
+  const yd = D.whY.filter(r => r.start_time && !r.parking_time).map(r => nameOf(LISTS.trucks, r.truck_id) + " (day before)");
+  if (late.length || yd.length) out.push({ k: "Hours", t: "Parking time missing", s: late.concat(yd) });
+  return out;
+}
+
+const J = (...a) => a.filter(Boolean).map(esc).join(" · ");
+function summary(t, r) {
+  const T = id => nameOf(LISTS.trucks, id), Dv = id => nameOf(LISTS.drivers, id), L = LISTS.L;
+  switch (t) {
+    case "events": return `<b>Event ${esc(r.event_code || "")}</b> · ` + J(nameOf(L["Event types"] || [], r.event_type_id), T(r.truck_id), Dv(r.driver_id));
+    case "checks": return `<b>Check</b> · ` + J(nameOf(L["Check types"] || [], r.check_type_id), T(r.truck_id), nameOf(L["Check results"] || [], r.result_id));
+    case "diesel": return `<b>Diesel</b> · ${esc(r.litres)} L · ${esc(T(r.truck_id))}`;
+    case "trips": return `<b>Trip done</b> · ${esc(T(r.truck_id))} · ${esc(nameOf(LISTS.terminals, r.terminal_id))} → ${esc(nameOf(LISTS.allStations, r.station_id))}${r.changed ? " · changed" : ""}`;
+    case "odometer": return `<b>Odometer</b> · ${esc(T(r.truck_id))} · ${Number(r.km).toLocaleString("en-US")} km`;
+    case "working_hours": return `<b>Start / parking</b> · ${esc(T(r.truck_id))} · ${esc(t5(r.start_time) || "–")} → ${esc(t5(r.parking_time) || "…")}`;
+    case "availability": return `<b>Off</b> · ${esc(r.kind === "Truck" ? T(r.truck_id) : Dv(r.driver_id))} · ${esc(nameOf(L["Absence reasons"] || [], r.reason_id))} · to ${esc(nice(r.to_date))}`;
+    case "maintenance": return `<b>Maintenance</b> · ${esc(T(r.truck_id))} · ${esc(r.work_done || nameOf(L["Maintenance items"] || [], r.item_id))}`;
+  }
+}
+
+// ---------- home ----------
+const TILES = [["Events", "Event"], ["Checks", "Check"], ["Diesel", "Diesel"], ["Trips", "Trip done"], ["Odometer", "Odometer"], ["Hours", "Start / parking"], ["Availability", "Off / absent"], ["Maintenance", "Maintenance"]];
+async function home() {
+  const d = DAY, isToday = d === today();
+  header((isToday ? "Today · " : "") + nice(d), "Farraj Agenda", false);
+  $("main").innerHTML = `<p class="note center">Loading…</p>`;
+  let D;
+  try { D = await dayData(d); } catch (e) { $("main").innerHTML = `<p class="err">No connection. Pull down or tap to retry.</p><button class="btn2" id="rt">Retry</button>`; $("rt").onclick = home; return; }
+  const m = missing(D, d);
+  const lines = [];
+  ["events", "checks", "diesel", "trips", "odometer", "working_hours", "maintenance"].forEach(t => D[t].forEach(r => lines.push({ t, r, time: t5(r.created_at ? new Date(r.created_at).toTimeString() : "") })));
+  D.availability.filter(r => r.created_at && ymd(new Date(r.created_at)) === d || r.from_date === d).forEach(r => lines.push({ t: "availability", r, time: t5(new Date(r.created_at).toTimeString()) }));
+  lines.sort((a, b) => a.time.localeCompare(b.time));
+  const badge = k => m.filter(x => x.k === k).reduce((n, x) => n + x.s.length, 0);
+  $("main").innerHTML = `
+   <div class="datebar"><button class="btn2" style="width:auto;padding:0 14px" id="prev" aria-label="Day before">‹</button><input type="date" id="day" value="${d}" max="${today()}" aria-label="Day shown"><button class="btn2" style="width:auto;padding:0 14px" id="next" aria-label="Day after"${isToday ? " disabled" : ""}>›</button></div>
+   <div class="lbl"><span>Missing${isToday ? " today" : ""}</span><span style="color:var(--red)">${m.length ? m.length + " to complete" : ""}</span></div>
+   <div class="card">${m.length ? m.map(x => `<button class="row" data-go="${x.k}"><span class="bang">!</span><span style="flex:1"><span class="t1" style="display:block">${esc(x.t)}</span><span class="t2">${esc(x.s.join(" · "))}</span></span></button>`).join("") : `<div class="row"><span class="okdot">✓</span><span class="t1">Nothing missing</span></div>`}</div>
+   <div class="lbl" style="margin-top:4px"><span>Add a line</span></div>
+   <div class="grid">${TILES.map(([k, n]) => { const b = badge(k); return `<button class="tile" data-go="${k}">${svg(k)}${n}${b ? `<span class="badge">! ${b}</span>` : ""}</button>`; }).join("")}</div>
+   <div class="lbl" style="margin-top:4px"><span>Agenda</span><span>${lines.length} line${lines.length === 1 ? "" : "s"}</span></div>
+   <div class="card">${lines.length ? lines.map(x => `<div class="row"><span class="time">${esc(x.time)}</span><span class="dot" style="background:${COLOR[x.t]}"></span><span style="flex:1;font-size:13px">${summary(x.t, x.r)}<span class="t2" style="display:block">by ${esc(nameOf(LISTS.staff, x.r.entered_by) || x.r.entered_by || "")}</span></span><button class="del" data-t="${x.t}" data-id="${x.r.id}" aria-label="Delete this line">×</button></div>`).join("") : `<div class="empty">No lines yet. Tap a button above.</div>`}</div>
+   <p class="note">Every line goes straight to Daily Registers (Data → Refresh All on the laptop). Delete removes a line from Excel too.</p>`;
+  document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => open(b.dataset.go, D));
+  document.querySelectorAll(".del").forEach(b => b.onclick = async () => {
+    if (!b.dataset.armed) { b.dataset.armed = 1; b.textContent = "Delete?"; b.style.color = "var(--red)"; b.style.fontSize = "12px"; b.style.fontWeight = "700"; return; }
+    const { error } = await sb.from(b.dataset.t).update({ deleted: true }).eq("id", b.dataset.id);
+    if (error) return toast("Could not delete: " + error.message);
+    toast("Line deleted"); home();
+  });
+  $("day").onchange = e => { if (e.target.value) { DAY = e.target.value > today() ? today() : e.target.value; home(); } };
+  $("prev").onclick = () => { DAY = addDays(DAY, -1); home(); };
+  $("next").onclick = () => { if (DAY < today()) { DAY = addDays(DAY, 1); home(); } };
+  scrollTo(0, 0);
+}
+function open(k, D) { if (k === "Odometer") return odometer(D); if (k === "Hours") return hours(D); form(k, D); }
+
+// ---------- generic forms ----------
+// field: [id, kind, label, list, required]
+function FORMS() {
+  const L = LISTS.L, by = ["Driver – WhatsApp", "Driver – voice note", "Driver – call", "Driver – in person", "Elio", "Stephany", "TEML"].map(x => ({ id: x, name: x }));
+  const absKind = [{ id: "Driver", name: "Driver" }, { id: "Truck", name: "Truck" }];
+  const yn = [{ id: "No", name: "No" }, { id: "Yes", name: "Yes" }];
+  return {
+    Events: { table: "events", title: "Event", btn: "Save event", fields: [
+      ["event_type_id", "chips", "Type of event", L["Event types"], 1],
+      ["event_category_id", "select", "Category", L["Event categories"], 1],
+      ["truck_id", "select", "Truck", LISTS.trucks, 0], ["driver_id", "select", "Driver", LISTS.drivers, 0],
+      ["station_id", "search", "Station / site (if any)", LISTS.allStations, 0],
+      ["place_text", "text", "Place (if not a station)", null, 0],
+      ["reported_by", "select", "Reported by", by, 1],
+      ["what_happened", "area", "What happened", null, 1],
+      ["immediate_action", "text", "Immediate action", null, 0]] },
+    Checks: { table: "checks", title: "Check", btn: "Save check", fields: [
+      ["check_type_id", "select", "Type of check", L["Check types"], 1],
+      ["truck_id", "select", "Truck", LISTS.trucks, 0], ["driver_id", "select", "Driver", LISTS.drivers, 0],
+      ["station_id", "search", "Station / site (if any)", LISTS.allStations, 0],
+      ["inspector_id", "select", "Inspector", LISTS.staff, 1],
+      ["result_id", "chips", "Result", L["Check results"], 1],
+      ["finding_text", "text", "Finding (becomes an event)", null, 0]] },
+    Diesel: { table: "diesel", title: "Diesel", btn: "Save diesel", fields: [
+      ["truck_id", "select", "Truck", LISTS.trucks, 1], ["driver_id", "select", "Driver", LISTS.drivers, 0],
+      ["litres", "num", "Litres", null, 1], ["odometer_km", "num", "Odometer (km)", null, 0],
+      ["station_id", "select", "Fuel station", LISTS.refuel.length ? LISTS.refuel : LISTS.allStations, 1],
+      ["amount", "num", "Amount (optional)", null, 0], ["currency", "chips", "Currency", L["Currency"], 0]] },
+    Trips: { table: "trips", title: "Trip done", btn: "Save trip", fields: [
+      ["truck_id", "select", "Truck", LISTS.trucks, 1], ["driver_id", "select", "Driver", LISTS.drivers, 1],
+      ["terminal_id", "select", "Loading terminal", LISTS.terminals, 1],
+      ["station_id", "search", "Client / station", LISTS.delivery, 1],
+      ["product_id", "chips", "Product", LISTS.products, 0],
+      ["changed", "chips", "Trip changed with TEML?", yn, 1],
+      ["change_reason_id", "select", "Reason for the change", L["Trip change reasons"], 0],
+      ["comment", "text", "Comment", null, 0]] },
+    Availability: { table: "availability", title: "Off / absent", btn: "Save", fields: [
+      ["kind", "chips", "Who is unavailable", absKind, 1],
+      ["which", "which", "Which one", null, 1],
+      ["reason_id", "select", "Reason", L["Absence reasons"], 1],
+      ["from_date", "date", "From", null, 1], ["to_date", "date", "To (same day if one day)", null, 1],
+      ["replacement_driver_id", "select", "Replacement driver", LISTS.drivers, 0],
+      ["comment", "text", "Comment", null, 0]] },
+    Maintenance: { table: "maintenance", title: "Maintenance", btn: "Save maintenance", fields: [
+      ["truck_id", "select", "Truck", LISTS.trucks, 1], ["odometer_km", "num", "Odometer (km)", null, 0],
+      ["nature_id", "select", "Nature", L["Maintenance nature"], 1],
+      ["source_id", "select", "Source", L["Maintenance source"], 0],
+      ["item_id", "select", "Item", L["Maintenance items"], 0],
+      ["work_done", "text", "Work done", null, 1],
+      ["supplier_id", "select", "Workshop / supplier", LISTS.workshops, 0],
+      ["cost", "num", "Cost", null, 0], ["currency", "chips", "Currency", L["Currency"], 0],
+      ["truck_stopped", "chips", "Truck stopped?", yn, 0], ["downtime_days", "num", "Days stopped", null, 0]] }
+  };
+}
+
+function form(key, D) {
+  const def = FORMS()[key], d = DAY;
+  header(def.title, "Goes to: Daily Registers › " + (key === "Availability" ? "Availability" : key), true);
+  const vals = {};
+  const opts = (list, ph) => `<option value="">${ph}</option>` + (list || []).map(o => `<option value="${esc(o.id)}">${esc(o.name)}</option>`).join("");
+  const fieldHTML = ([id, kind, label, list, req]) => {
+    const lab = `<span class="flabel">${esc(label)}${req ? ' <span class="req" aria-hidden="true">*</span>' : ""}</span>`;
+    if (kind === "chips") return `<div id="w-${id}">${lab}<div class="chips" role="group" aria-label="${esc(label)}">${list.map(o => `<button type="button" class="chip" aria-pressed="false" data-f="${id}" data-v="${esc(o.id)}">${esc(o.name)}</button>`).join("")}</div></div>`;
+    if (kind === "select") return `<div id="w-${id}"><label for="f-${id}">${lab}</label><select id="f-${id}">${opts(list, "Pick from the list")}</select></div>`;
+    if (kind === "search") return `<div id="w-${id}"><label for="f-${id}">${lab}</label><input id="f-${id}" list="dl-${id}" placeholder="Type a few letters" autocomplete="off"><datalist id="dl-${id}">${list.map(o => `<option value="${esc(o.name)}">`).join("")}</datalist></div>`;
+    if (kind === "which") return `<div id="w-${id}"><label for="f-${id}">${lab}</label><select id="f-${id}"><option value="">Pick one</option></select></div>`;
+    if (kind === "num") return `<div id="w-${id}"><label for="f-${id}">${lab}</label><input id="f-${id}" inputmode="decimal" autocomplete="off"></div>`;
+    if (kind === "date") return `<div id="w-${id}"><label for="f-${id}">${lab}</label><input type="date" id="f-${id}" value="${d}"></div>`;
+    if (kind === "area") return `<div id="w-${id}"><label for="f-${id}">${lab}</label><textarea id="f-${id}"></textarea></div>`;
+    return `<div id="w-${id}"><label for="f-${id}">${lab}</label><input id="f-${id}" autocomplete="off"></div>`;
+  };
+  const f = def.fields, pairs = new Set(["truck_id", "driver_id", "litres", "odometer_km", "from_date", "to_date", "cost", "amount"]);
+  let html = "", i = 0;
+  while (i < f.length) {
+    if (pairs.has(f[i][0]) && f[i + 1] && pairs.has(f[i + 1][0])) { html += `<div class="two">${fieldHTML(f[i])}${fieldHTML(f[i + 1])}</div>`; i += 2; }
+    else { html += fieldHTML(f[i]); i++; }
+  }
+  const showDate = !["Availability"].includes(key);
+  $("main").innerHTML = `<form id="frm" novalidate>${showDate ? `<div class="two"><div><label class="flabel" for="f-date">Date</label><input type="date" id="f-date" value="${d}" max="${today()}"></div><div><label class="flabel" for="f-time">Time</label><input type="time" id="f-time" value="${d === today() ? hm(new Date()) : ""}"></div></div>` : ""}${html}<div class="err" id="err" role="alert"></div><button class="btn" id="sv" type="submit">${esc(def.btn)}</button></form>`;
+  if (!["events", "checks", "diesel"].includes(def.table) && $("f-time")) $("f-time").closest("div").style.visibility = "hidden";
+  const show = (id, on) => { const w = $("w-" + id); if (w) w.style.display = on ? "" : "none"; };
+  const sync = () => {
+    show("change_reason_id", vals.changed === "Yes");
+    show("downtime_days", vals.truck_stopped === "Yes");
+    if (key === "Checks") show("finding_text", vals.result_id && vals.result_id !== "RES-01");
+    const wh = $("f-which");
+    if (wh && wh.dataset.k !== (vals.kind || "")) { wh.dataset.k = vals.kind || ""; wh.innerHTML = opts(vals.kind === "Truck" ? LISTS.trucks : vals.kind === "Driver" ? LISTS.drivers : [], "Pick one"); }
+    show("replacement_driver_id", vals.kind === "Driver");
+  };
+  document.querySelectorAll(".chip").forEach(c => c.onclick = () => { const id = c.dataset.f; document.querySelectorAll(`.chip[data-f="${id}"]`).forEach(x => x.setAttribute("aria-pressed", x === c)); vals[id] = c.dataset.v; sync(); });
+  const pre = (id, v) => { const c = document.querySelector(`.chip[data-f="${id}"][data-v="${v}"]`); if (c) c.click(); };
+  pre("currency", "USD"); pre("changed", "No"); pre("truck_stopped", "No");
+  if ($("f-inspector_id")) $("f-inspector_id").value = ME.staff_id;
+  // driver from the truck: last driver on that truck today (working hours)
+  const tr = $("f-truck_id"), dr = $("f-driver_id");
+  if (tr && dr) tr.onchange = () => { const w = D.working_hours.find(r => r.truck_id === tr.value && r.driver_id); if (w && !dr.value) dr.value = w.driver_id; };
+  sync();
+  $("frm").onsubmit = async e => {
+    e.preventDefault();
+    const rec = { entered_by: ME.staff_id }, miss = [];
+    for (const [id, kind, label, list, req] of f) {
+      if (getComputedStyle($("w-" + id) || document.body).display === "none") continue;
+      let v = kind === "chips" ? (vals[id] || "") : ($("f-" + id) ? $("f-" + id).value.trim() : "");
+      if (kind === "search" && v) { const o = list.find(x => x.name.toLowerCase() === v.toLowerCase()); if (!o) { miss.push(label + " – pick a name from the list"); continue; } v = o.id; }
+      if (kind === "num" && v !== "") { const n = Number(v.replace(/[\s,]/g, "")); if (isNaN(n)) { miss.push(label + " must be a number"); continue; } v = n; }
+      if (req && (v === "" || v == null)) { miss.push(label); continue; }
+      if (v === "") continue;
+      if (id === "which") { if (vals.kind === "Truck") rec.truck_id = v; else rec.driver_id = v; continue; }
+      if (id === "changed" || id === "truck_stopped") { rec[id] = v === "Yes"; continue; }
+      rec[id] = v;
+    }
+    if (key === "Checks" && vals.result_id && vals.result_id !== "RES-01" && !rec.finding_text) miss.push("Finding");
+    if (key === "Trips" && vals.changed === "Yes" && !rec.change_reason_id) miss.push("Reason for the change");
+    if (key === "Availability" && rec.to_date && rec.from_date && rec.to_date < rec.from_date) miss.push("'To' must be on or after 'From'");
+    if (miss.length) { $("err").textContent = "Please fill in: " + miss.join(", "); return; }
+    if (showDate) {
+      const dd = $("f-date").value || d, tt = $("f-time") ? $("f-time").value : "";
+      rec[DATECOL[def.table]] = dd;
+      const tcol = { events: "event_time", checks: "check_time", diesel: "fill_time" }[def.table];
+      if (tcol && tt) rec[tcol] = tt;
+    }
+    $("sv").disabled = true;
+    const { data, error } = await sb.from(def.table).insert(rec).select().single();
+    if (error) { $("sv").disabled = false; $("err").textContent = "Not saved: " + error.message; return; }
+    let msg = "Saved to " + key;
+    if (key === "Checks" && rec.result_id && rec.result_id !== "RES-01") {
+      const ev = { entered_by: ME.staff_id, event_date: rec.check_date, event_time: rec.check_time || null, truck_id: rec.truck_id || null, driver_id: rec.driver_id || null, station_id: rec.station_id || null,
+        event_type_id: "ETY-04", event_category_id: "ECA-01", reported_by: nameOf(LISTS.staff, rec.inspector_id) || "Inspector",
+        what_happened: "Check finding (" + nameOf(LISTS.L["Check types"], rec.check_type_id) + "): " + rec.finding_text };
+      const r2 = await sb.from("events").insert(ev).select("event_code").single();
+      if (!r2.error) { await sb.from("checks").update({ event_created: true }).eq("id", data.id); msg += " + event " + (r2.data.event_code || ""); }
+      else msg += " (event not created: " + r2.error.message + ")";
+    }
+    if (key === "Events" && data.event_code) msg = "Saved: " + data.event_code;
+    toast(msg); home();
+  };
+}
+
+// ---------- odometer (all trucks on one screen) ----------
+function odometer(D) {
+  const d = DAY;
+  header("Odometer", "Goes to: Daily Registers › Odometer", true);
+  const off = offTrucks(D), act = activeTrucks(D);
+  const n = act.filter(t => D.odometer.some(r => r.truck_id === t.id)).length;
+  $("main").innerHTML = `<div class="lbl"><span>${esc(nice(d))}</span><span style="color:var(--warn)">${n} of ${act.length} entered</span></div>
+   <div class="card">${LISTS.trucks.map(t => { const o = off.includes(t.id), cur = D.odometer.find(r => r.truck_id === t.id), p = D.lastKm[t.id];
+     return `<div class="row"><div style="flex:1"><div class="t1">${esc(t.name)}${!o && !cur ? ' <span style="color:var(--red)">!</span>' : ""}</div><div class="t2">${o ? "Off" : p != null ? "Last reading " + Number(p).toLocaleString("en-US") + " km" : "No previous reading"}</div></div>${o ? '<span class="pill p-off">Off</span>' : `<input aria-label="Odometer ${esc(t.name)}" data-t="${t.id}" inputmode="numeric" placeholder="km" value="${cur ? esc(cur.km) : ""}" style="width:130px;text-align:right">`}</div>`; }).join("")}</div>
+   <div class="err" id="err" role="alert"></div><button class="btn" id="sv">Save readings</button>
+   <p class="note">A reading lower than the last one is refused. Trucks marked Off for this day are skipped.</p>`;
+  $("sv").onclick = async () => {
+    const errs = [], jobs = [];
+    document.querySelectorAll("input[data-t]").forEach(i => {
+      const t = i.dataset.t, v = i.value.replace(/[\s,]/g, ""); if (!v) return;
+      const k = Number(v), p = D.lastKm[t], name = nameOf(LISTS.trucks, t), cur = D.odometer.find(r => r.truck_id === t);
+      if (!Number.isInteger(k)) return errs.push(name + ": not a whole number");
+      if (p != null && k < p) return errs.push(name + ": lower than last reading");
+      if (cur && cur.km === k) return;
+      jobs.push(cur ? sb.from("odometer").update({ km: k, entered_by: ME.staff_id }).eq("id", cur.id) : sb.from("odometer").insert({ reading_date: d, truck_id: t, km: k, entered_by: ME.staff_id }));
+    });
+    if (errs.length) { $("err").textContent = errs.join(" · "); return; }
+    $("sv").disabled = true;
+    const res = await Promise.all(jobs), bad = res.filter(r => r.error);
+    if (bad.length) { $("sv").disabled = false; $("err").textContent = "Not saved: " + bad[0].error.message; return; }
+    toast(jobs.length + " reading" + (jobs.length === 1 ? "" : "s") + " saved"); home();
+  };
+}
+
+// ---------- start / parking (all trucks on one screen) ----------
+async function hours(D) {
+  const d = DAY, isToday = d === today(), now = mins(hm(new Date()));
+  header("Start / parking", "Goes to: Daily Registers › Working Hours", true);
+  const off = offTrucks(D), L = LISTS.L;
+  // last known driver per truck (most recent working-hours line)
+  const { data: lastW } = await sb.from("working_hours").select("truck_id,driver_id,work_date").eq("deleted", false).lt("work_date", d).order("work_date", { ascending: false }).limit(100);
+  const lastDrv = {}; (lastW || []).forEach(r => { if (r.driver_id && !lastDrv[r.truck_id]) lastDrv[r.truck_id] = r.driver_id; });
+  const opt = (list, sel, ph) => `<option value="">${ph}</option>` + list.map(o => `<option value="${esc(o.id)}"${o.id === sel ? " selected" : ""}>${esc(o.name)}</option>`).join("");
+  const body = LISTS.trucks.map(t => {
+    if (off.includes(t.id)) return `<div class="trk"><div class="top"><span class="t1">${esc(t.name)}</span><span class="pill p-off" style="margin-left:auto">Off</span></div></div>`;
+    const r = D.working_hours.find(x => x.truck_id === t.id) || {}, st = t5(r.start_time), pk = t5(r.parking_time), dl = deadline(st);
+    let pill = "";
+    if (st && pk) pill = mins(pk) > dl ? `<span class="pill p-bad">Over limit</span>` : `<span class="pill p-ok">Parked · ${fmt(mins(pk) - mins(st))}</span>`;
+    else if (st && isToday) { const left = dl - now; pill = left <= 0 ? `<span class="pill p-bad">Deadline passed</span>` : left <= 60 ? `<span class="pill p-bad">${fmt(left)} left</span>` : left <= 120 ? `<span class="pill p-warn">${fmt(left)} left</span>` : `<span class="pill p-ok">${fmt(left)} left</span>`; }
+    return `<div class="trk" data-t="${t.id}" data-id="${r.id || ""}"><div class="top"><span class="t1">${esc(t.name)}</span><span style="margin-left:auto">${pill}</span></div>
+      <label>Real driver (even if MiX shows a spare key)<select data-k="driver_id">${opt(LISTS.drivers, r.driver_id || lastDrv[t.id] || "", "Pick the driver")}</select></label>
+      <div class="mini"><label>Start<input type="time" data-k="start_time" value="${esc(st)}"></label><label>Parking<input type="time" data-k="parking_time" value="${esc(pk)}"></label></div>
+      <div class="t2">${dl != null ? "Deadline " + fmt(dl) + " (start + 12 h, latest 20:00)" : "Deadline shows once the start time is in"}</div>
+      <label>Near-limit action<select data-k="near_limit_action_id">${opt(L["Near-limit actions"] || [], r.near_limit_action_id, "None")}</select></label>
+      <div class="nl" style="display:${r.near_limit_action_id ? "" : "none"}"><label>Cause<select data-k="near_limit_cause_id">${opt(L["Near-limit causes"] || [], r.near_limit_cause_id, "Pick the cause")}</select></label>
+      <label class="term" style="display:${r.near_limit_cause_id === "NLC-01" ? "" : "none"}">Terminal<select data-k="terminal_id">${opt(LISTS.terminals, r.terminal_id, "Pick the terminal")}</select></label>
+      <label>Spare driver (if any)<select data-k="spare_driver_id">${opt(LISTS.drivers, r.spare_driver_id, "None")}</select></label></div></div>`;
+  }).join("");
+  $("main").innerHTML = `<div class="lbl"><span>Start and parking per truck</span><span>${esc(nice(d))}</span></div><div class="card">${body}</div><div class="err" id="err" role="alert"></div><button class="btn" id="sv">Save</button>
+   <p class="note">Times as reported by the driver (WhatsApp or call). Pick the driver actually driving. If a truck gets close to its deadline, pick the action agreed with TEML and its cause.</p>`;
+  document.querySelectorAll(".trk[data-t]").forEach(el => {
+    const a = el.querySelector('[data-k="near_limit_action_id"]'), c = el.querySelector('[data-k="near_limit_cause_id"]');
+    if (a) a.onchange = () => el.querySelector(".nl").style.display = a.value ? "" : "none";
+    if (c) c.onchange = () => el.querySelector(".term").style.display = c.value === "NLC-01" ? "" : "none";
+  });
+  $("sv").onclick = async () => {
+    const jobs = [], errs = [];
+    document.querySelectorAll(".trk[data-t]").forEach(el => {
+      const g = k => { const x = el.querySelector(`[data-k="${k}"]`); return x ? x.value : ""; };
+      const rec = { work_date: d, truck_id: el.dataset.t, driver_id: g("driver_id") || null, start_time: g("start_time") || null, parking_time: g("parking_time") || null,
+        near_limit_action_id: g("near_limit_action_id") || null, near_limit_cause_id: g("near_limit_action_id") ? (g("near_limit_cause_id") || null) : null,
+        terminal_id: g("near_limit_cause_id") === "NLC-01" && g("near_limit_action_id") ? (g("terminal_id") || null) : null,
+        spare_driver_id: g("near_limit_action_id") ? (g("spare_driver_id") || null) : null, entered_by: ME.staff_id };
+      const old = D.working_hours.find(x => x.truck_id === rec.truck_id);
+      if (!old && !rec.start_time && !rec.parking_time && !rec.near_limit_action_id) return;
+      if (old && t5(old.start_time) === (rec.start_time || "") && t5(old.parking_time) === (rec.parking_time || "") && (old.driver_id || null) === rec.driver_id && (old.near_limit_action_id || null) === rec.near_limit_action_id && (old.near_limit_cause_id || null) === rec.near_limit_cause_id && (old.terminal_id || null) === rec.terminal_id && (old.spare_driver_id || null) === rec.spare_driver_id) return;
+      if (rec.parking_time && !rec.start_time) errs.push(nameOf(LISTS.trucks, rec.truck_id) + ": parking without start");
+      jobs.push(old ? sb.from("working_hours").update(rec).eq("id", old.id) : sb.from("working_hours").insert(rec));
+    });
+    if (errs.length) { $("err").textContent = errs.join(" · "); return; }
+    $("sv").disabled = true;
+    const res = await Promise.all(jobs), bad = res.filter(r => r.error);
+    if (bad.length) { $("sv").disabled = false; $("err").textContent = "Not saved: " + bad[0].error.message; return; }
+    toast(jobs.length + " truck" + (jobs.length === 1 ? "" : "s") + " saved"); home();
+  };
+}
+
+// ---------- boot ----------
+sb.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_OUT") { ME = null; } });
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+start();
+})();
+</script>
+</body>
+</html>
