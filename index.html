@@ -125,9 +125,30 @@ const DATECOL = { events:"event_date", checks:"check_date", diesel:"fill_date", 
 function header(title, sub, back) {
   $("hd").innerHTML = (back ? `<button class="back" id="bk" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>` : "") +
     `<div><div class="sub">${esc(sub)}</div><h1>${esc(title)}</h1></div>` +
-    (ME ? `<button class="who" id="who" aria-label="Signed in as ${esc(ME.name)}. Tap to sign out">${esc(ME.name)}</button>` : "");
+    (ME ? `<button class="who" id="who" aria-label="Signed in as ${esc(ME.name)}. Tap for password or sign out">${esc(ME.name)}</button>` : "");
   if (back) $("bk").onclick = home;
-  if (ME) $("who").onclick = async () => { if ($("who").dataset.armed) { await sb.auth.signOut(); ME = null; LISTS = null; login(); } else { $("who").dataset.armed = 1; $("who").textContent = "Sign out?"; } };
+  if (ME) $("who").onclick = account;
+}
+
+// ---------- account: change password / sign out ----------
+function account() {
+  header("My account", ME.name, true);
+  $("main").innerHTML = `<form id="pf"><p class="note">Choose your own password (at least 8 characters). Keep it to yourself.</p>
+   <div><label class="flabel" for="p1">New password</label><input id="p1" type="password" autocomplete="new-password"></div>
+   <div><label class="flabel" for="p2">New password again</label><input id="p2" type="password" autocomplete="new-password"></div>
+   <div class="err" id="err" role="alert"></div><button class="btn" id="ps">Change password</button></form>
+   <button class="btn2" id="so" style="margin-top:8px">Sign out</button>`;
+  $("pf").onsubmit = async e => {
+    e.preventDefault();
+    const a = $("p1").value, b = $("p2").value;
+    if (a.length < 8) return $("err").textContent = "At least 8 characters.";
+    if (a !== b) return $("err").textContent = "The two passwords are not the same.";
+    $("ps").disabled = true;
+    const { error } = await sb.auth.updateUser({ password: a });
+    if (error) { $("ps").disabled = false; $("err").textContent = "Not changed: " + error.message; return; }
+    toast("Password changed"); home();
+  };
+  $("so").onclick = async () => { await sb.auth.signOut(); ME = null; LISTS = null; login(); };
 }
 
 // ---------- login ----------
