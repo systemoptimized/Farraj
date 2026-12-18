@@ -246,6 +246,10 @@ function missing(D, d) {
   const late = D.working_hours.filter(r => r.start_time && !r.parking_time && (!isToday || now > deadline(t5(r.start_time)))).map(r => nameOf(LISTS.trucks, r.truck_id));
   const yd = D.whY.filter(r => r.start_time && !r.parking_time).map(r => nameOf(LISTS.trucks, r.truck_id) + " (day before)");
   if (late.length || yd.length) out.push({ k: "Hours", t: "Parking time missing", s: late.concat(yd) });
+  if (isToday) {
+    const road = D.working_hours.filter(r => r.start_time && !r.parking_time && now <= deadline(t5(r.start_time)));
+    if (road.length) out.push({ k: "Hours", t: "On the road – parking time not entered yet", s: road.map(r => { const l = deadline(t5(r.start_time)) - now; return nameOf(LISTS.trucks, r.truck_id) + " · " + Math.floor(l / 60) + " h " + String(l % 60).padStart(2, "0") + " left"; }) });
+  }
   return out;
 }
 
