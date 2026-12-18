@@ -54,6 +54,7 @@ select:focus,input:focus,textarea:focus,button:focus-visible{outline:2px solid #
 .err{color:var(--red);font-size:13px;font-weight:600}
 .linkbtn{background:none;border:0;color:var(--navy);font-weight:700;font-size:14px;padding:8px 0;cursor:pointer;text-decoration:underline}
 .ncbox[hidden]{display:none}
+.xrow{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:8px;align-items:center}
 .ncbox{border:1px solid #cfd6e0;border-radius:12px;padding:12px;margin-top:6px;background:#f7f9fc;display:grid;gap:8px}
 .ok{color:#127a3a;font-size:13px;font-weight:700}
 .trk{padding:10px 12px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
@@ -253,7 +254,7 @@ function summary(t, r) {
     case "events": return `<b>Event ${esc(r.event_code || "")}</b> · ` + J(nameOf(L["Event types"] || [], r.event_type_id), T(r.truck_id), Dv(r.driver_id));
     case "checks": return `<b>Check</b> · ` + J(nameOf(L["Check types"] || [], r.check_type_id), T(r.truck_id), nameOf(L["Check results"] || [], r.result_id));
     case "diesel": return `<b>Diesel</b> · ${esc(r.litres)} L · ${esc(T(r.truck_id))}`;
-    case "trips": return `<b>Trip done</b> · ${esc(T(r.truck_id))} · ${esc(nameOf(LISTS.terminals, r.terminal_id))} → ${esc(nameOf(LISTS.allStations, r.station_id))}${r.changed ? " · changed" : ""}`;
+    case "trips": return `<b>Trip done</b> · ${esc(T(r.truck_id))} · ${esc(nameOf(LISTS.terminals, r.terminal_id))} → ${esc(nameOf(LISTS.allStations, r.station_id))}${r.station_ids && r.station_ids.length > 1 ? " +" + (r.station_ids.length - 1) + " more" : ""}${r.changed ? " · changed" : ""}`;
     case "odometer": return `<b>Odometer</b> · ${esc(T(r.truck_id))} · ${Number(r.km).toLocaleString("en-US")} km`;
     case "working_hours": return `<b>Start / parking</b> · ${esc(T(r.truck_id))} · ${esc(t5(r.start_time) || "–")} → ${esc(t5(r.parking_time) || "…")}`;
     case "availability": return `<b>Off</b> · ${esc(r.kind === "Truck" ? T(r.truck_id) : Dv(r.driver_id))} · ${esc(nameOf(L["Absence reasons"] || [], r.reason_id))} · to ${esc(nice(r.to_date))}`;
@@ -363,7 +364,7 @@ function form(key, D) {
     if (kind === "multi") return `<div id="w-${id}">${lab}<div class="chips" role="group" aria-label="${esc(label)}">${list.map(o => `<button type="button" class="mchip chip" aria-pressed="false" data-m="${id}" data-v="${esc(o.id)}">${esc(o.name)}</button>`).join("")}</div></div>`;
     if (kind === "chips") return `<div id="w-${id}">${lab}<div class="chips" role="group" aria-label="${esc(label)}">${list.map(o => `<button type="button" class="chip" aria-pressed="false" data-f="${id}" data-v="${esc(o.id)}">${esc(o.name)}</button>`).join("")}</div></div>`;
     if (kind === "select") return `<div id="w-${id}"><label for="f-${id}">${lab}</label><select id="f-${id}">${opts(list, "Pick from the list")}</select></div>`;
-    if (kind === "search") return `<div id="w-${id}"><label for="f-${id}">${lab}</label><input id="f-${id}" list="dl-${id}" placeholder="Type a few letters" autocomplete="off"><datalist id="dl-${id}">${list.map(o => `<option value="${esc(o.name)}">`).join("")}</datalist>${list === LISTS.delivery ? `<button type="button" class="linkbtn" id="nc-open">+ New client not in the list</button><span class="ok" id="nc-ok"></span><div class="ncbox" id="nc" hidden><label for="nc-name">Client name (line 1 of the BL) <span class="req">*</span></label><input id="nc-name" autocomplete="off"><label for="nc-town">Town <span class="req">*</span></label><input id="nc-town" autocomplete="off"><label for="nc-code">Client code (on the BL)</label><input id="nc-code" inputmode="numeric" autocomplete="off"><label for="nc-te">TotalEnergies station? ("Gestion Directe" on the BL)</label><select id="nc-te"><option value="No">No</option><option value="Yes">Yes</option></select><div class="err" id="nc-err"></div><button type="button" class="btn" id="nc-save">Add this client</button></div>` : ""}</div>`;
+    if (kind === "search") return `<div id="w-${id}"><label for="f-${id}">${lab}</label><input id="f-${id}" list="dl-${id}" placeholder="Type a few letters" autocomplete="off"><datalist id="dl-${id}">${list.map(o => `<option value="${esc(o.name)}">`).join("")}</datalist>${list === LISTS.delivery ? `<div id="more-st"></div><button type="button" class="linkbtn" id="addcli">+ Add another client (same loading)</button><br><button type="button" class="linkbtn" id="nc-open">+ New client not in the list</button><span class="ok" id="nc-ok"></span><div class="ncbox" id="nc" hidden><label for="nc-name">Client name (line 1 of the BL) <span class="req">*</span></label><input id="nc-name" autocomplete="off"><label for="nc-town">Town <span class="req">*</span></label><input id="nc-town" autocomplete="off"><label for="nc-code">Client code (on the BL)</label><input id="nc-code" inputmode="numeric" autocomplete="off"><label for="nc-te">TotalEnergies station? ("Gestion Directe" on the BL)</label><select id="nc-te"><option value="No">No</option><option value="Yes">Yes</option></select><div class="err" id="nc-err"></div><button type="button" class="btn" id="nc-save">Add this client</button></div>` : ""}</div>`;
     if (kind === "which") return `<div id="w-${id}"><label for="f-${id}">${lab}</label><select id="f-${id}"><option value="">Pick one</option></select></div>`;
     if (kind === "num") return `<div id="w-${id}"><label for="f-${id}">${lab}</label><input id="f-${id}" inputmode="decimal" autocomplete="off"></div>`;
     if (kind === "date") return `<div id="w-${id}"><label for="f-${id}">${lab}</label><input type="date" id="f-${id}" value="${d}"></div>`;
@@ -397,6 +398,13 @@ function form(key, D) {
   const tr = $("f-truck_id"), dr = $("f-driver_id");
   if (tr && dr) tr.onchange = () => { const w = D.working_hours.find(r => r.truck_id === tr.value && r.driver_id); if (w && !dr.value) dr.value = w.driver_id; };
   sync();
+  if ($("addcli")) $("addcli").onclick = () => {
+    if (document.querySelectorAll(".xst").length >= 5) return;
+    const w = document.createElement("div"); w.className = "xrow";
+    w.innerHTML = `<input class="xst" list="dl-station_id" placeholder="Next client – type a few letters" autocomplete="off"><button type="button" class="linkbtn">Remove</button>`;
+    w.querySelector("button").onclick = () => w.remove();
+    $("more-st").appendChild(w); w.querySelector("input").focus();
+  };
   if ($("nc-open")) {
     $("nc-open").onclick = () => { $("nc").hidden = !$("nc").hidden; if (!$("nc").hidden) $("nc-name").focus(); };
     $("nc-save").onclick = async () => {
@@ -412,7 +420,7 @@ function form(key, D) {
       const o = { id: data.id, name: data.name + (data.town ? " (" + data.town + ")" : "") };
       LISTS.delivery.push(o); LISTS.allStations.push(o);
       $("dl-station_id").insertAdjacentHTML("beforeend", `<option value="${esc(o.name)}">`);
-      $("f-station_id").value = o.name; $("nc").hidden = true; $("nc-ok").textContent = " ✓ " + o.name + " added and picked.";
+      const tgt = [$("f-station_id"), ...document.querySelectorAll(".xst")].find(x => !x.value.trim()) || $("f-station_id"); tgt.value = o.name; $("nc").hidden = true; $("nc-ok").textContent = " ✓ " + o.name + " added and picked.";
     };
   }
   $("frm").onsubmit = async e => {
@@ -429,6 +437,11 @@ function form(key, D) {
       if (id === "which") { if (vals.kind === "Truck") rec.truck_id = v; else rec.driver_id = v; continue; }
       if (id === "changed" || id === "truck_stopped") { rec[id] = v === "Yes"; continue; }
       rec[id] = v;
+    }
+    if (key === "Trips" && rec.station_id) {
+      const ids = [rec.station_id];
+      document.querySelectorAll(".xst").forEach(x => { const t = x.value.trim(); if (!t) return; const o = LISTS.delivery.find(z => z.name.toLowerCase() === t.toLowerCase()); if (!o) miss.push("Client '" + t + "' – pick a name from the list"); else if (!ids.includes(o.id)) ids.push(o.id); });
+      rec.station_ids = ids;
     }
     if (key === "Checks" && vals.result_id && vals.result_id !== "RES-01" && !rec.finding_text) miss.push("Finding");
     if (key === "Trips" && vals.changed === "Yes" && !rec.change_reason_id) miss.push("Reason for the change");
