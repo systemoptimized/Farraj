@@ -65,6 +65,8 @@ select:focus,input:focus,textarea:focus,button:focus-visible{outline:2px solid #
 .mini{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .mini label,.trk label{font-size:12px;font-weight:600;color:var(--mute)}
 .mini input,.trk select{min-height:42px}
+.mini label{display:block}
+input[type=time],input[type=date]{display:block;width:100%;max-width:100%;-webkit-appearance:none;appearance:none;text-align:left}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1A1F29;color:#fff;padding:11px 16px;border-radius:12px;font-size:14px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;z-index:9}
 .toast.on{opacity:1}
 .note{font-size:12px;color:var(--mute);line-height:1.5}
@@ -503,6 +505,7 @@ function odometer(D) {
 async function hours(D) {
   const d = DAY, isToday = d === today(), now = mins(hm(new Date()));
   header("Start / parking", "Goes to: Daily Registers › Working Hours", true);
+  const hw = m => Math.floor(m / 60) + " h " + String(m % 60).padStart(2, "0");
   const off = offTrucks(D), L = LISTS.L;
   // last known driver per truck (most recent working-hours line)
   const { data: lastW } = await sb.from("working_hours").select("truck_id,driver_id,work_date").eq("deleted", false).lt("work_date", d).order("work_date", { ascending: false }).limit(100);
@@ -512,7 +515,7 @@ async function hours(D) {
     if (off.includes(t.id)) return `<div class="trk"><div class="top"><span class="t1">${esc(t.name)}</span><span class="pill p-off" style="margin-left:auto">Off</span></div></div>`;
     const r = D.working_hours.find(x => x.truck_id === t.id) || {}, st = t5(r.start_time), pk = t5(r.parking_time), dl = deadline(st);
     let pill = "";
-    if (st && pk) pill = mins(pk) > dl ? `<span class="pill p-bad">Over limit</span>` : `<span class="pill p-ok">Parked · ${fmt(mins(pk) - mins(st))}</span>`;
+    if (st && pk) pill = mins(pk) > dl ? `<span class="pill p-bad">Over limit · ${hw(mins(pk) - mins(st))} worked</span>` : `<span class="pill p-ok">Parked ${pk} · ${hw(mins(pk) - mins(st))} worked</span>`;
     else if (st && isToday) { const left = dl - now; pill = left <= 0 ? `<span class="pill p-bad">Deadline passed</span>` : left <= 60 ? `<span class="pill p-bad">${fmt(left)} left</span>` : left <= 120 ? `<span class="pill p-warn">${fmt(left)} left</span>` : `<span class="pill p-ok">${fmt(left)} left</span>`; }
     return `<div class="trk" data-t="${t.id}" data-id="${r.id || ""}"><div class="top"><span class="t1">${esc(t.name)}</span><span style="margin-left:auto">${pill}</span></div>
       <label>Real driver (even if MiX shows a spare key)<select data-k="driver_id">${opt(LISTS.drivers, r.driver_id || lastDrv[t.id] || "", "Pick the driver")}</select></label>
