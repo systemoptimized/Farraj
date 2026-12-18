@@ -183,7 +183,7 @@ async function loadLists() {
     q("trucks", "id,plate,type,status", r => r.eq("status", "Active").eq("type", "Tanker").order("plate")),
     q("drivers", "id,full_name,status", r => r.eq("status", "Active").order("full_name")),
     q("staff", "id,full_name,status", r => r.eq("status", "Active").order("id")),
-    q("stations", "id,name,type,town,refuel_point,status", r => r.eq("status", "Active").order("name")),
+    q("stations", "id,name,type,town,refuel_point,status,name_on_bl,area_on_bl,client_code,teml_owned", r => r.eq("status", "Active").order("name")),
     q("list_items", "list_name,id,name,sort,status", r => r.eq("status", "Active").order("sort").order("id")),
     q("suppliers", "id,name,location,type,status", r => r.neq("status", "Closed").neq("status", "Terminated").order("name")),
     q("products", "id,name,status", r => r.eq("status", "Active").order("id"))
@@ -197,7 +197,7 @@ async function loadLists() {
     drivers: dr.data.map(r => ({ id: r.id, name: r.full_name })),
     staff: st.data.map(r => ({ id: r.id, name: r.full_name.split(" ")[0] })),
     terminals: sn.data.filter(r => r.type === "Loading terminal").map(r => ({ id: r.id, name: r.name })),
-    delivery: sn.data.filter(r => r.type === "Delivery point").map(r => ({ id: r.id, name: lab(r) })),
+    delivery: sn.data.filter(r => r.type === "Delivery point").map(r => ({ id: r.id, name: lab(r), bl: r.name_on_bl, area: r.area_on_bl, code: r.client_code, te: r.teml_owned })),
     refuel: sn.data.filter(r => r.refuel_point === "Yes").map(r => ({ id: r.id, name: lab(r) })),
     allStations: sn.data.map(r => ({ id: r.id, name: lab(r) })),
     workshops: su.data.filter(r => ["Workshop", "Tyres", "Parts / equipment", "Calibration"].includes(r.type)).map(r => ({ id: r.id, name: r.name + (r.location ? " (" + r.location + ")" : "") })),
@@ -370,7 +370,7 @@ function form(key, D) {
     if (kind === "multi") return `<div id="w-${id}">${lab}<div class="chips" role="group" aria-label="${esc(label)}">${list.map(o => `<button type="button" class="mchip chip" aria-pressed="false" data-m="${id}" data-v="${esc(o.id)}">${esc(o.name)}</button>`).join("")}</div></div>`;
     if (kind === "chips") return `<div id="w-${id}">${lab}<div class="chips" role="group" aria-label="${esc(label)}">${list.map(o => `<button type="button" class="chip" aria-pressed="false" data-f="${id}" data-v="${esc(o.id)}">${esc(o.name)}</button>`).join("")}</div></div>`;
     if (kind === "select") return `<div id="w-${id}"><label for="f-${id}">${lab}</label><select id="f-${id}">${opts(list, "Pick from the list")}</select>${list === LISTS.refuel ? `<button type="button" class="linkbtn" id="nf-open">+ New fuel station not in the list</button><span class="ok" id="nf-ok"></span><div class="ncbox" id="nf" hidden><label for="nf-name">Station name <span class="req">*</span></label><input id="nf-name" autocomplete="off"><label for="nf-town">Town <span class="req">*</span></label><input id="nf-town" autocomplete="off"><label for="nf-te">TotalEnergies-owned station?</label><select id="nf-te"><option value="Yes">Yes</option><option value="No">No</option></select><div class="err" id="nf-err"></div><button type="button" class="btn" id="nf-save">Add this fuel station</button></div>` : ""}</div>`;
-    if (kind === "search") return `<div id="w-${id}"><label for="f-${id}">${lab}</label><input id="f-${id}" list="dl-${id}" placeholder="Type a few letters" autocomplete="off"><datalist id="dl-${id}">${list.map(o => `<option value="${esc(o.name)}">`).join("")}</datalist>${list === LISTS.delivery ? `<div id="more-st"></div><button type="button" class="linkbtn" id="addcli">+ Add another client (same loading)</button><br><button type="button" class="linkbtn" id="nc-open">+ New client not in the list</button><span class="ok" id="nc-ok"></span><div class="ncbox" id="nc" hidden><label for="nc-name">Client name (line 1 of the BL) <span class="req">*</span></label><input id="nc-name" autocomplete="off"><label for="nc-town">Town <span class="req">*</span></label><input id="nc-town" autocomplete="off"><label for="nc-area">Area (line 2 of the BL) <span class="req">*</span></label><input id="nc-area" autocomplete="off" placeholder="e.g. Route principale - IBRINE"><label for="nc-code">Client code (on the BL)</label><input id="nc-code" inputmode="numeric" autocomplete="off"><label for="nc-te">Line 3 of the BL says "Gestion Directe"? (TotalEnergies station)</label><select id="nc-te"><option value="No">No</option><option value="Yes">Yes</option></select><div class="err" id="nc-err"></div><button type="button" class="btn" id="nc-save">Add this client</button></div>` : ""}</div>`;
+    if (kind === "search") return `<div id="w-${id}"><label for="f-${id}">${lab}</label><input id="f-${id}" list="dl-${id}" placeholder="Type a few letters" autocomplete="off"><datalist id="dl-${id}">${list.map(o => `<option value="${esc(o.name)}">`).join("")}</datalist>${list === LISTS.delivery ? `<div id="more-st"></div><button type="button" class="linkbtn" id="addcli">+ Add another client (same loading)</button><br><button type="button" class="linkbtn" id="cd-open">Check client details (as on the BL)</button><span class="ok" id="cd-ok"></span><div class="ncbox" id="cd" hidden><label for="cd-pick">Client</label><select id="cd-pick"></select><label for="cd-bl">Name as on the BL (line 1)</label><input id="cd-bl" autocomplete="off"><label for="cd-area">Area (line 2 of the BL)</label><input id="cd-area" autocomplete="off" placeholder="e.g. Verdun - BEYROUTH"><label for="cd-te">Line 3 says "Gestion Directe"? (TotalEnergies station)</label><select id="cd-te"><option value="No">No</option><option value="Yes">Yes</option></select><label for="cd-code">Client code</label><input id="cd-code" inputmode="numeric" autocomplete="off"><div class="err" id="cd-err"></div><button type="button" class="btn" id="cd-save">Save client details</button></div><br><button type="button" class="linkbtn" id="nc-open">+ New client not in the list</button><span class="ok" id="nc-ok"></span><div class="ncbox" id="nc" hidden><label for="nc-name">Client name (line 1 of the BL) <span class="req">*</span></label><input id="nc-name" autocomplete="off"><label for="nc-town">Town <span class="req">*</span></label><input id="nc-town" autocomplete="off"><label for="nc-area">Area (line 2 of the BL) <span class="req">*</span></label><input id="nc-area" autocomplete="off" placeholder="e.g. Route principale - IBRINE"><label for="nc-code">Client code (on the BL)</label><input id="nc-code" inputmode="numeric" autocomplete="off"><label for="nc-te">Line 3 of the BL says "Gestion Directe"? (TotalEnergies station)</label><select id="nc-te"><option value="No">No</option><option value="Yes">Yes</option></select><div class="err" id="nc-err"></div><button type="button" class="btn" id="nc-save">Add this client</button></div>` : ""}</div>`;
     if (kind === "which") return `<div id="w-${id}"><label for="f-${id}">${lab}</label><select id="f-${id}"><option value="">Pick one</option></select></div>`;
     if (kind === "num") return `<div id="w-${id}"><label for="f-${id}">${lab}</label><input id="f-${id}" inputmode="decimal" autocomplete="off"></div>`;
     if (kind === "date") return `<div id="w-${id}"><label for="f-${id}">${lab}</label><input type="date" id="f-${id}" value="${d}"></div>`;
@@ -411,6 +411,28 @@ function form(key, D) {
     w.querySelector("button").onclick = () => w.remove();
     $("more-st").appendChild(w); w.querySelector("input").focus();
   };
+  if ($("cd-open")) {
+    const picked = () => [$("f-station_id"), ...document.querySelectorAll(".xst")].map(x => LISTS.delivery.find(o => o.name.toLowerCase() === x.value.trim().toLowerCase())).filter(Boolean);
+    const fill = () => { const o = LISTS.delivery.find(z => z.id === $("cd-pick").value); if (!o) return; $("cd-bl").value = o.bl || ""; $("cd-area").value = o.area || ""; $("cd-te").value = o.te === "Yes" ? "Yes" : "No"; $("cd-code").value = o.code || ""; $("cd-err").textContent = ""; };
+    $("cd-open").onclick = () => {
+      if (!$("cd").hidden) { $("cd").hidden = true; return; }
+      const list = picked(); $("cd-ok").textContent = "";
+      if (!list.length) { $("cd-ok").textContent = " Pick the client first."; return; }
+      $("cd-pick").innerHTML = list.map(o => `<option value="${esc(o.id)}">${esc(o.name)}</option>`).join("");
+      fill(); $("cd").hidden = false;
+    };
+    $("cd-pick").onchange = fill;
+    $("cd-save").onclick = async () => {
+      const o = LISTS.delivery.find(z => z.id === $("cd-pick").value); if (!o) return;
+      const upd = { name_on_bl: $("cd-bl").value.trim() || null, area_on_bl: $("cd-area").value.trim() || null, teml_owned: $("cd-te").value, client_code: $("cd-code").value.trim() || null, to_check: true, edited_by: ME.staff_id, edited_at: new Date().toISOString() };
+      $("cd-save").disabled = true;
+      const { data, error } = await sb.from("stations").update(upd).eq("id", o.id).select("id");
+      $("cd-save").disabled = false;
+      if (error || !data || !data.length) { $("cd-err").textContent = "Not saved: " + (error ? error.message : "no permission"); return; }
+      Object.assign(o, { bl: upd.name_on_bl, area: upd.area_on_bl, te: upd.teml_owned, code: upd.client_code });
+      $("cd").hidden = true; $("cd-ok").textContent = " ✓ Details saved for " + o.name + ".";
+    };
+  }
   if ($("nf-open")) {
     $("nf-open").onclick = () => { $("nf").hidden = !$("nf").hidden; if (!$("nf").hidden) $("nf-name").focus(); };
     $("nf-save").onclick = async () => {
@@ -441,7 +463,7 @@ function form(key, D) {
       const { data, error } = await sb.from("stations").insert({ name, town, client_code: code || null, name_on_bl: name, area_on_bl: area, type: "Delivery point", teml_owned: $("nc-te").value, refuel_point: "No", status: "Active", to_check: true, added_by: ME.staff_id, notes: "Added from the app – area to check" }).select("id,name,town").single();
       $("nc-save").disabled = false;
       if (error) { $("nc-err").textContent = "Not added: " + error.message; return; }
-      const o = { id: data.id, name: data.name + (data.town ? " (" + data.town + ")" : "") };
+      const o = { id: data.id, name: data.name + (data.town ? " (" + data.town + ")" : ""), bl: name, area, code: code || null, te: $("nc-te").value };
       LISTS.delivery.push(o); LISTS.allStations.push(o);
       $("dl-station_id").insertAdjacentHTML("beforeend", `<option value="${esc(o.name)}">`);
       const tgt = [$("f-station_id"), ...document.querySelectorAll(".xst")].find(x => !x.value.trim()) || $("f-station_id"); tgt.value = o.name; $("nc").hidden = true; $("nc-ok").textContent = " ✓ " + o.name + " added and picked.";
