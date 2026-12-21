@@ -412,16 +412,21 @@ function form(key, D) {
     $("more-st").appendChild(w); w.querySelector("input").focus();
   };
   if ($("cd-open")) {
-    const picked = () => [$("f-station_id"), ...document.querySelectorAll(".xst")].map(x => LISTS.delivery.find(o => o.name.toLowerCase() === x.value.trim().toLowerCase())).filter(Boolean);
+    const typed = () => [$("f-station_id"), ...document.querySelectorAll(".xst")].map(x => x.value.trim()).filter(Boolean);
+    const picked = () => typed().map(v => LISTS.delivery.find(o => o.name.toLowerCase() === v.toLowerCase())).filter(Boolean);
     const fill = () => { const o = LISTS.delivery.find(z => z.id === $("cd-pick").value); if (!o) return; $("cd-bl").value = o.bl || ""; $("cd-area").value = o.area || ""; $("cd-te").value = o.te === "Yes" ? "Yes" : "No"; $("cd-code").value = o.code || ""; $("cd-err").textContent = ""; };
     $("cd-open").onclick = () => {
       if (!$("cd").hidden) { $("cd").hidden = true; return; }
       const list = picked(); $("cd-ok").textContent = "";
-      if (!list.length) { $("cd-ok").textContent = " Pick the client first."; return; }
+      const unknown = typed().filter(v => !LISTS.delivery.some(o => o.name.toLowerCase() === v.toLowerCase()));
+      if (unknown.length) { $("cd-ok").textContent = " Not in the list: " + unknown.join(", ") + ". Pick it from the list (type a few letters) or use + New client."; }
+      if (!list.length) { if (!unknown.length) $("cd-ok").textContent = " Pick the client first."; return; }
       $("cd-pick").innerHTML = list.map(o => `<option value="${esc(o.id)}">${esc(o.name)}</option>`).join("");
+      $("cd-pick").value = list[list.length - 1].id; // the client added last
       fill(); $("cd").hidden = false;
     };
     $("cd-pick").onchange = fill;
+    $("w-station_id").addEventListener("change", e => { if (!$("cd").hidden && e.target.matches("#f-station_id, .xst")) { $("cd").hidden = true; $("cd-open").click(); } });
     $("cd-save").onclick = async () => {
       const o = LISTS.delivery.find(z => z.id === $("cd-pick").value); if (!o) return;
       const upd = { name_on_bl: $("cd-bl").value.trim() || null, area_on_bl: $("cd-area").value.trim() || null, teml_owned: $("cd-te").value, client_code: $("cd-code").value.trim() || null, to_check: true, edited_by: ME.staff_id, edited_at: new Date().toISOString() };
