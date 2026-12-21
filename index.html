@@ -407,14 +407,21 @@ function form(key, D) {
   if ($("addcli")) $("addcli").onclick = () => {
     if (document.querySelectorAll(".xst").length >= 5) return;
     const w = document.createElement("div"); w.className = "xrow";
-    w.innerHTML = `<input class="xst" list="dl-station_id" placeholder="Next client – type a few letters" autocomplete="off"><button type="button" class="linkbtn">Remove</button>`;
-    w.querySelector("button").onclick = () => w.remove();
+    w.innerHTML = `<input class="xst" list="dl-station_id" placeholder="Next client – type a few letters" autocomplete="off"><button type="button" class="linkbtn xdet">Details</button> <button type="button" class="linkbtn xrem">Remove</button>`;
+    w.querySelector(".xrem").onclick = () => { w.remove(); if ($("cd") && !$("cd").hidden) { $("cd").hidden = true; $("cd-open").click(); } };
+    w.querySelector(".xdet").onclick = () => window.cdOpenFor && window.cdOpenFor(w.querySelector("input"));
     $("more-st").appendChild(w); w.querySelector("input").focus();
   };
   if ($("cd-open")) {
     const typed = () => [$("f-station_id"), ...document.querySelectorAll(".xst")].map(x => x.value.trim()).filter(Boolean);
     const picked = () => typed().map(v => LISTS.delivery.find(o => o.name.toLowerCase() === v.toLowerCase())).filter(Boolean);
     const fill = () => { const o = LISTS.delivery.find(z => z.id === $("cd-pick").value); if (!o) return; $("cd-bl").value = o.bl || ""; $("cd-area").value = o.area || ""; $("cd-te").value = o.te === "Yes" ? "Yes" : "No"; $("cd-code").value = o.code || ""; $("cd-err").textContent = ""; };
+    // open the box on one client field (the "Details" link next to each extra client)
+    window.cdOpenFor = inp => {
+      const v = inp.value.trim(), o = LISTS.delivery.find(z => z.name.toLowerCase() === v.toLowerCase());
+      if (!o) { $("cd").hidden = true; $("cd-ok").textContent = v ? " Not in the list: " + v + ". Pick it from the list (type a few letters) or use + New client." : " Type the client first."; return; }
+      $("cd").hidden = true; $("cd-open").click(); $("cd-pick").value = o.id; fill(); $("cd").scrollIntoView({ block: "nearest" });
+    };
     $("cd-open").onclick = () => {
       if (!$("cd").hidden) { $("cd").hidden = true; return; }
       const list = picked(); $("cd-ok").textContent = "";
